@@ -1,0 +1,524 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXORA — Smart Education Platform</title>
+<style>
+:root{
+ --bg:#0b1020;--panel:#131b30;--panel2:#19243c;
+ --text:#eef3ff;--muted:#91a0bd;--line:#273450;
+ --blue:#6585ff;--cyan:#37c9d6;--green:#35d6a0;
+ --red:#ff7185;--yellow:#ffc86b;--shadow:0 12px 35px #0002;
+}
+body.light{
+ --bg:#f2f5fb;--panel:#fff;--panel2:#f0f4fb;
+ --text:#1c2940;--muted:#71809a;--line:#dce3ef;
+ --shadow:0 10px 30px #23334d12;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+ font-family:Inter,Arial,sans-serif;transition:.25s}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:245px;background:var(--panel);border-right:1px solid var(--line);
+ padding:23px 15px;position:fixed;top:0;bottom:0;left:0;z-index:5;
+ display:flex;flex-direction:column}
+.brand{font-size:23px;font-weight:900;letter-spacing:2px;padding:8px 12px}
+.brand span{color:var(--blue)}
+.brand small{display:block;font-size:9px;letter-spacing:3px;color:var(--muted);margin-top:5px}
+.menu-label{font-size:10px;letter-spacing:2px;color:var(--muted);
+ margin:28px 12px 10px}
+.nav button{width:100%;border:0;background:transparent;color:var(--muted);
+ text-align:left;padding:13px 14px;border-radius:10px;margin:3px 0;
+ transition:.2s;font-size:13px}
+.nav button:hover,.nav button.active{background:#6585ff20;color:var(--blue)}
+.nav button .ico{display:inline-block;width:27px}
+.sidebar-bottom{margin-top:auto;padding:14px;color:var(--muted);font-size:11px;
+ line-height:1.7;border-top:1px solid var(--line)}
+.main{margin-left:245px;width:calc(100% - 245px);padding:25px 30px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;gap:15px}
+.top-left h1{font-size:25px;margin:0 0 7px}
+.top-left p{font-size:12px;color:var(--muted);margin:0}
+.top-actions{display:flex;align-items:center;gap:10px}
+.icon-btn{border:1px solid var(--line);background:var(--panel);color:var(--text);
+ border-radius:10px;padding:10px 13px}
+.profile{display:flex;align-items:center;gap:10px;background:var(--panel);
+ border:1px solid var(--line);border-radius:12px;padding:7px 12px;font-size:12px}
+.avatar{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#6585ff,#37c9d6);
+ display:grid;place-items:center;color:white;font-weight:bold}
+.page{display:none;animation:appear .25s}
+.page.active{display:block}
+@keyframes appear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:20px}
+.card,.box{background:var(--panel);border:1px solid var(--line);
+ border-radius:15px;box-shadow:var(--shadow)}
+.card{padding:19px}
+.card-head{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+.card-icon{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;
+ background:#6585ff20;color:var(--blue);font-size:18px}
+.card strong{display:block;font-size:29px;margin:15px 0 5px}
+.card small{color:var(--muted);font-size:11px}
+.green{color:var(--green)!important}
+.blue{color:var(--blue)!important}
+.yellow{color:var(--yellow)!important}
+.red{color:var(--red)!important}
+.content-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;margin-bottom:18px}
+.box{padding:20px;min-width:0}
+.box-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px;gap:10px}
+.box-title h2{font-size:15px;margin:0}
+.muted{color:var(--muted);font-size:12px}
+.btn{border:0;border-radius:9px;background:var(--blue);color:white;
+ padding:10px 14px;font-size:12px;font-weight:700}
+.btn:hover{filter:brightness(1.12)}
+.btn.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+.btn.danger{background:#ff71851c;color:var(--red)}
+.btn.success{background:#35d6a01c;color:var(--green)}
+.chart{height:220px;display:flex;align-items:end;gap:13px;padding:15px 5px 0;
+ border-bottom:1px solid var(--line)}
+.bar-wrap{height:100%;flex:1;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:9px}
+.bar{width:min(34px,75%);border-radius:7px 7px 2px 2px;
+ background:linear-gradient(180deg,#37c9d6,#6585ff);min-height:5px;transition:.4s}
+.bar-label{font-size:10px;color:var(--muted)}
+.bar-value{font-size:10px;color:var(--text)}
+.progress-row{margin:17px 0}
+.progress-info{display:flex;justify-content:space-between;font-size:12px;margin-bottom:8px}
+.progress-info span:last-child{color:var(--muted)}
+.progress{height:8px;border-radius:20px;background:var(--panel2);overflow:hidden}
+.progress i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#6585ff,#37c9d6)}
+.activity{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.activity:last-child{border:0}
+.activity-icon{width:34px;height:34px;display:grid;place-items:center;
+ border-radius:10px;background:#6585ff18}
+.activity b{font-size:12px;display:block;margin-bottom:5px}
+.activity small{color:var(--muted);font-size:10px}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:12px}
+th{text-align:left;color:var(--muted);font-weight:500;padding:13px 12px;
+ border-bottom:1px solid var(--line)}
+td{padding:14px 12px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+.person{display:flex;align-items:center;gap:9px}
+.person .avatar{width:31px;height:31px;font-size:11px}
+.status{display:inline-block;border-radius:20px;padding:5px 9px;font-size:10px;
+ background:#35d6a01a;color:var(--green)}
+.status.pending{background:#ffc86b1c;color:var(--yellow)}
+.status.off{background:#ff71851c;color:var(--red)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px}
+.field{background:var(--panel2);border:1px solid var(--line);color:var(--text);
+ padding:11px 12px;border-radius:9px;outline:none;min-width:0}
+.field:focus{border-color:var(--blue)}
+.search{flex:1;min-width:180px}
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.form-grid .field{width:100%}
+.modal-bg{display:none;position:fixed;inset:0;background:#0009;z-index:20;
+ align-items:center;justify-content:center;padding:15px}
+.modal-bg.show{display:flex}
+.modal{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+ padding:23px;width:100%;max-width:470px;max-height:90vh;overflow:auto;box-shadow:var(--shadow)}
+.modal h2{font-size:18px;margin:0 0 18px}
+.modal label{font-size:11px;color:var(--muted);display:block;margin:12px 0 6px}
+.modal input,.modal select,.modal textarea{width:100%}
+.modal-actions{display:flex;justify-content:end;gap:9px;margin-top:18px}
+.task{display:flex;align-items:center;gap:12px;padding:14px 2px;
+ border-bottom:1px solid var(--line)}
+.task:last-child{border:0}
+.task input{accent-color:var(--blue);width:17px;height:17px}
+.task-text{flex:1;font-size:13px}
+.task.done .task-text{text-decoration:line-through;color:var(--muted)}
+.task small{display:block;color:var(--muted);font-size:10px;margin-top:5px}
+.task-delete{border:0;background:transparent;color:var(--muted);font-size:17px}
+.task-delete:hover{color:var(--red)}
+.schedule{display:grid;grid-template-columns:75px repeat(5,minmax(110px,1fr));
+ gap:5px;overflow:auto}
+.schedule div{padding:13px 8px;border-radius:7px;font-size:11px;min-width:0}
+.schedule .day{background:var(--panel2);font-weight:bold;text-align:center}
+.schedule .time{color:var(--muted);text-align:center}
+.lesson{background:#6585ff20;border-left:3px solid var(--blue);color:var(--text);line-height:1.5}
+.lesson.greenbg{background:#35d6a018;border-color:var(--green)}
+.lesson.goldbg{background:#ffc86b18;border-color:var(--yellow)}
+.lesson.empty{background:var(--panel2);color:var(--muted);text-align:center}
+.note-card{padding:15px;background:var(--panel2);border:1px solid var(--line);
+ border-radius:11px;margin-bottom:10px}
+.note-card h3{font-size:13px;margin:0 0 8px}
+.note-card p{font-size:12px;color:var(--muted);white-space:pre-wrap;line-height:1.5}
+.note-card button{margin-right:6px}
+.calc{max-width:350px;margin:auto;background:var(--panel2);padding:18px;border-radius:15px}
+.calc-display{width:100%;height:65px;background:var(--bg);color:var(--text);
+ border:1px solid var(--line);border-radius:10px;text-align:right;padding:12px;
+ font-size:25px;margin-bottom:12px}
+.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.calc-grid button{height:54px;border:1px solid var(--line);border-radius:9px;
+ background:var(--panel);color:var(--text);font-size:17px}
+.calc-grid button.op{color:var(--blue)}
+.calc-grid button.equal{background:var(--blue);color:white}
+.calc-grid button:hover{filter:brightness(1.2)}
+.empty-state{text-align:center;color:var(--muted);padding:30px;font-size:13px}
+.footer{text-align:center;color:var(--muted);font-size:10px;padding:25px}
+.toast{position:fixed;bottom:22px;right:22px;background:var(--panel);
+ border:1px solid var(--line);padding:13px 18px;border-radius:10px;
+ box-shadow:var(--shadow);z-index:50;opacity:0;transform:translateY(15px);
+ transition:.25s;pointer-events:none;font-size:12px}
+.toast.show{opacity:1;transform:none}
+@media(max-width:1050px){.cards{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){
+ .sidebar{width:65px;padding:15px 7px}
+ .brand{font-size:0;padding:10px 7px}.brand:first-letter{font-size:21px}
+ .brand small,.menu-label,.nav button .navtext,.sidebar-bottom{display:none}
+ .nav button{text-align:center;padding:14px 3px}
+ .nav button .ico{width:auto;font-size:18px}
+ .main{margin-left:65px;width:calc(100% - 65px);padding:18px 12px}
+ .content-grid{grid-template-columns:1fr}
+ .top-left h1{font-size:20px}
+ .profile span:last-child{display:none}
+}
+@media(max-width:480px){
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .card{padding:12px}.card strong{font-size:23px}
+ .topbar{align-items:flex-start}.top-actions{gap:5px}
+ .form-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+ <div class="brand">NEX<span>ORA</span><small>SMART EDUCATION PLATFORM</small></div>
+ <div class="menu-label">РАБОЧЕЕ ПРОСТРАНСТВО</div>
+ <nav class="nav">
+  <button class="active" data-page="home"><span class="ico">▦</span><span class="navtext">Главная панель</span></button>
+  <button data-page="students"><span class="ico">♙</span><span class="navtext">Студенты</span></button>
+  <button data-page="schedule"><span class="ico">▦</span><span class="navtext">Расписание</span></button>
+  <button data-page="grades"><span class="ico">★</span><span class="navtext">Журнал оценок</span></button>
+  <button data-page="tasks"><span class="ico">✓</span><span class="navtext">Задачи</span></button>
+  <div class="menu-label">ИНСТРУМЕНТЫ</div>
+  <button data-page="notes"><span class="ico">▤</span><span class="navtext">Заметки</span></button>
+  <button data-page="calculator"><span class="ico">▦</span><span class="navtext">Калькулятор</span></button>
+ </nav>
+ <div class="sidebar-bottom">● Система активна<br>Версия 1.0.0<br>© NEXORA 2026</div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+ <div class="top-left"><h1 id="pageTitle">Главная панель</h1>
+ <p id="pageSub">Добро пожаловать в NEXORA · Ваша цифровая учебная среда</p></div>
+ <div class="top-actions">
+  <button class="icon-btn" id="themeBtn" title="Сменить тему">☀</button>
+  <div class="profile"><div class="avatar">AD</div><span>Администратор</span></div>
+ </div>
+</header>
+
+<section class="page active" id="home">
+ <div class="cards">
+  <div class="card"><div class="card-head">Всего студентов <div class="card-icon">♙</div></div><strong id="statStudents">6</strong><small>Участники учебного центра</small></div>
+  <div class="card"><div class="card-head">Активные задачи <div class="card-icon">✓</div></div><strong id="statTasks">3</strong><small>Требуют внимания</small></div>
+  <div class="card"><div class="card-head">Средний балл <div class="card-icon">★</div></div><strong id="statAverage">4.5</strong><small>По журналу оценок</small></div>
+  <div class="card"><div class="card-head">Выполнено задач <div class="card-icon">◉</div></div><strong id="statDone">2</strong><small>Успешно завершено</small></div>
+ </div>
+ <div class="content-grid">
+  <div class="box"><div class="box-title"><h2>Учебная активность</h2><span class="muted">Последние 7 дней</span></div>
+   <div class="chart" id="chart"></div>
+  </div>
+  <div class="box"><div class="box-title"><h2>Прогресс обучения</h2><span class="muted">Общий обзор</span></div>
+   <div class="progress-row"><div class="progress-info"><span>Программирование</span><span>85%</span></div><div class="progress"><i style="width:85%"></i></div></div>
+   <div class="progress-row"><div class="progress-info"><span>Веб-разработка</span><span>72%</span></div><div class="progress"><i style="width:72%"></i></div></div>
+   <div class="progress-row"><div class="progress-info"><span>Базы данных</span><span>60%</span></div><div class="progress"><i style="width:60%"></i></div></div>
+   <div class="progress-row"><div class="progress-info"><span>Кибербезопасность</span><span>91%</span></div><div class="progress"><i style="width:91%"></i></div></div>
+  </div>
+ </div>
+ <div class="content-grid">
+  <div class="box"><div class="box-title"><h2>Ближайшие задачи</h2><button class="btn secondary" onclick="go('tasks')">Все задачи →</button></div><div id="homeTasks"></div></div>
+  <div class="box"><div class="box-title"><h2>Последняя активность</h2></div>
+   <div class="activity"><div class="activity-icon">♙</div><div><b>Список студентов обновлён</b><small>Демонстрационное событие</small></div></div>
+   <div class="activity"><div class="activity-icon">★</div><div><b>Журнал оценок готов</b><small>Можно добавлять результаты</small></div></div>
+   <div class="activity"><div class="activity-icon">✓</div><div><b>Задачи синхронизированы</b><small>Локальное хранилище браузера</small></div></div>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="students">
+ <div class="box">
+  <div class="box-title"><h2>Управление студентами</h2><button class="btn" onclick="openModal('student')">+ Добавить студента</button></div>
+  <div class="toolbar"><input class="field search" id="studentSearch" placeholder="Поиск по имени или направлению..."></div>
+  <div class="table-wrap"><table><thead><tr><th>СТУДЕНТ</th><th>НАПРАВЛЕНИЕ</th><th>ГРУППА</th><th>СТАТУС</th><th>ДЕЙСТВИЕ</th></tr></thead><tbody id="studentRows"></tbody></table></div>
+ </div>
+</section>
+
+<section class="page" id="schedule">
+ <div class="box">
+  <div class="box-title"><h2>Расписание занятий</h2><span class="muted">Учебная неделя</span></div>
+  <div class="schedule" id="scheduleGrid"></div>
+ </div>
+ <div class="box" style="margin-top:16px"><h2>Информация</h2><p class="muted">Это демонстрационное расписание. Его можно использовать как пример организации учебного процесса.</p></div>
+</section>
+
+<section class="page" id="grades">
+ <div class="box">
+  <div class="box-title"><h2>Журнал успеваемости</h2><button class="btn" onclick="openModal('grade')">+ Добавить оценку</button></div>
+  <div class="table-wrap"><table><thead><tr><th>СТУДЕНТ</th><th>ПРЕДМЕТ</th><th>ОЦЕНКА</th><th>ДАТА</th><th>ДЕЙСТВИЕ</th></tr></thead><tbody id="gradeRows"></tbody></table></div>
+ </div>
+ <div class="box" style="margin-top:16px"><h2>Средний балл</h2><strong id="gradeAverage" style="font-size:32px;color:var(--green)">4.5</strong><p class="muted">Рассчитывается автоматически на основании записей журнала.</p></div>
+</section>
+
+<section class="page" id="tasks">
+ <div class="box">
+  <div class="box-title"><h2>Мои задачи</h2><button class="btn" onclick="openModal('task')">+ Новая задача</button></div>
+  <div class="toolbar"><select class="field" id="taskFilter"><option value="all">Все задачи</option><option value="active">Активные</option><option value="done">Выполненные</option></select></div>
+  <div id="taskList"></div>
+ </div>
+</section>
+
+<section class="page" id="notes">
+ <div class="box">
+  <div class="box-title"><h2>Мои заметки</h2><button class="btn" onclick="openModal('note')">+ Создать заметку</button></div>
+  <div id="noteList"></div>
+ </div>
+</section>
+
+<section class="page" id="calculator">
+ <div class="box"><div class="box-title"><h2>Калькулятор</h2><span class="muted">Базовые математические операции</span></div>
+  <div class="calc">
+   <input class="calc-display" id="calcDisplay" value="0" readonly>
+   <div class="calc-grid">
+    <button class="op" onclick="calcClear()">AC</button><button class="op" onclick="calcInput('(')">(</button><button class="op" onclick="calcInput(')')">)</button><button class="op" onclick="calcInput('/')">÷</button>
+    <button onclick="calcInput('7')">7</button><button onclick="calcInput('8')">8</button><button onclick="calcInput('9')">9</button><button class="op" onclick="calcInput('*')">×</button>
+    <button onclick="calcInput('4')">4</button><button onclick="calcInput('5')">5</button><button onclick="calcInput('6')">6</button><button class="op" onclick="calcInput('-')">−</button>
+    <button onclick="calcInput('1')">1</button><button onclick="calcInput('2')">2</button><button onclick="calcInput('3')">3</button><button class="op" onclick="calcInput('+')">+</button>
+    <button onclick="calcInput('0')">0</button><button onclick="calcInput('.')">.</button><button onclick="calcBack()">⌫</button><button class="equal" onclick="calcEqual()">=</button>
+   </div>
+  </div>
+ </div>
+</section>
+
+<div class="footer">NEXORA SMART EDUCATION PLATFORM · DEMO PROJECT · 2026</div>
+</main>
+</div>
+
+<div class="modal-bg" id="modalBg">
+ <div class="modal">
+  <h2 id="modalTitle">Добавить</h2>
+  <div id="modalContent"></div>
+  <div class="modal-actions"><button class="btn secondary" onclick="closeModal()">Отмена</button><button class="btn" id="saveModal">Сохранить</button></div>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const initial={
+ students:[
+  {id:1,name:"Александр Клоков",course:"Веб-разработка",group:"IT-101",status:"Активен"},
+  {id:2,name:"Дмитрий Иванов",course:"Программирование",group:"IT-102",status:"Активен"},
+  {id:3,name:"Мария Петрова",course:"Дизайн интерфейсов",group:"IT-101",status:"Активен"},
+  {id:4,name:"Алина Смирнова",course:"Кибербезопасность",group:"IT-103",status:"Активен"},
+  {id:5,name:"Тимур Каримов",course:"Базы данных",group:"IT-102",status:"Активен"},
+  {id:6,name:"София Ахмедова",course:"Веб-разработка",group:"IT-103",status:"Активен"}
+ ],
+ tasks:[
+  {id:1,title:"Подготовить HTML-проект",date:"2026-12-08",done:false},
+  {id:2,title:"Повторить основы JavaScript",date:"2026-12-09",done:false},
+  {id:3,title:"Создать таблицу базы данных",date:"2026-12-10",done:false},
+  {id:4,title:"Оформить практическую работу",date:"2026-12-03",done:true},
+  {id:5,title:"Изучить CSS Grid",date:"2026-12-02",done:true}
+ ],
+ grades:[
+  {id:1,student:"Александр Клоков",subject:"HTML и CSS",score:5,date:"2026-12-01"},
+  {id:2,student:"Дмитрий Иванов",subject:"JavaScript",score:4,date:"2026-12-02"},
+  {id:3,student:"Мария Петрова",subject:"Дизайн",score:5,date:"2026-12-03"},
+  {id:4,student:"Алина Смирнова",subject:"Кибербезопасность",score:4,date:"2026-12-03"},
+  {id:5,student:"Тимур Каримов",subject:"Базы данных",score:5,date:"2026-12-04"}
+ ],
+ notes:[
+  {id:1,title:"Идеи для проекта",text:"Добавить новые разделы и улучшить интерфейс.\nПроверить адаптивность на телефоне."},
+  {id:2,title:"План обучения",text:"1. HTML\n2. CSS\n3. JavaScript\n4. Работа с данными"}
+ ]
+};
+function load(key){
+ try{const val=localStorage.getItem("nexora_"+key);return val?JSON.parse(val):initial[key]}
+ catch(e){return initial[key]}
+}
+let students=load("students"),tasks=load("tasks"),grades=load("grades"),notes=load("notes");
+function save(){
+ localStorage.setItem("nexora_students",JSON.stringify(students));
+ localStorage.setItem("nexora_tasks",JSON.stringify(tasks));
+ localStorage.setItem("nexora_grades",JSON.stringify(grades));
+ localStorage.setItem("nexora_notes",JSON.stringify(notes));
+ updateStats();
+}
+function toast(msg){
+ const t=$("toast");t.textContent=msg;t.classList.add("show");
+ clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.classList.remove("show"),2200);
+}
+const pageInfo={
+ home:["Главная панель","Добро пожаловать в NEXORA · Ваша цифровая учебная среда"],
+ students:["Студенты","Управление участниками учебного центра"],
+ schedule:["Расписание","Планирование учебных занятий"],
+ grades:["Журнал оценок","Контроль успеваемости студентов"],
+ tasks:["Задачи","Планирование и контроль выполнения"],
+ notes:["Заметки","Личные записи и идеи"],
+ calculator:["Калькулятор","Встроенный математический инструмент"]
+};
+function go(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ $(id).classList.add("active");
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+ $("pageTitle").textContent=pageInfo[id][0];$("pageSub").textContent=pageInfo[id][1];
+ renderAll();
+}
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>go(b.dataset.page)));
+$("themeBtn").onclick=()=>{
+ document.body.classList.toggle("light");
+ $("themeBtn").textContent=document.body.classList.contains("light")?"☾":"☀";
+ localStorage.setItem("nexora_theme",document.body.classList.contains("light")?"light":"dark");
+};
+if(localStorage.getItem("nexora_theme")==="light"){
+ document.body.classList.add("light");$("themeBtn").textContent="☾";
+}
+function average(){
+ return grades.length?(grades.reduce((s,g)=>s+Number(g.score),0)/grades.length).toFixed(1):"—";
+}
+function updateStats(){
+ $("statStudents").textContent=students.length;
+ $("statTasks").textContent=tasks.filter(t=>!t.done).length;
+ $("statDone").textContent=tasks.filter(t=>t.done).length;
+ $("statAverage").textContent=average();
+ $("gradeAverage").textContent=average();
+}
+function renderChart(){
+ const values=[35,58,45,78,63,90,72],labels=["ПН","ВТ","СР","ЧТ","ПТ","СБ","ВС"];
+ $("chart").innerHTML=values.map((v,i)=>`<div class="bar-wrap"><span class="bar-value">${v}%</span><div class="bar" style="height:${v}%"></div><span class="bar-label">${labels[i]}</span></div>`).join("");
+}
+function renderStudents(){
+ const q=$("studentSearch").value.toLowerCase();
+ const list=students.filter(s=>(s.name+" "+s.course+" "+s.group).toLowerCase().includes(q));
+ $("studentRows").innerHTML=list.length?list.map(s=>`<tr>
+ <td><div class="person"><div class="avatar">${esc(s.name.split(" ").map(x=>x[0]).slice(0,2).join(""))}</div><b>${esc(s.name)}</b></div></td>
+ <td>${esc(s.course)}</td><td>${esc(s.group)}</td><td><span class="status">${esc(s.status)}</span></td>
+ <td><button class="btn danger" onclick="deleteStudent(${s.id})">Удалить</button></td></tr>`).join(""):`<tr><td colspan="5" class="empty-state">Студенты не найдены</td></tr>`;
+}
+$("studentSearch").addEventListener("input",renderStudents);
+function deleteStudent(id){
+ if(!confirm("Удалить этого студента?"))return;
+ students=students.filter(s=>s.id!==id);save();renderStudents();toast("Студент удалён");
+}
+function renderTasks(){
+ const filter=$("taskFilter").value;
+ let list=tasks.filter(t=>filter==="all"||(filter==="done"?t.done:!t.done));
+ $("taskList").innerHTML=list.length?list.map(t=>`<div class="task ${t.done?"done":""}">
+ <input type="checkbox" ${t.done?"checked":""} onchange="toggleTask(${t.id})">
+ <div class="task-text">${esc(t.title)}<small>Срок: ${esc(t.date||"Не указан")}</small></div>
+ <button class="task-delete" onclick="deleteTask(${t.id})">×</button></div>`).join(""):`<div class="empty-state">Задач в этом разделе пока нет</div>`;
+ $("homeTasks").innerHTML=tasks.filter(t=>!t.done).slice(0,3).map(t=>`<div class="task"><span>◷</span><div class="task-text">${esc(t.title)}<small>${esc(t.date||"Без срока")}</small></div></div>`).join("")||'<div class="empty-state">Все задачи выполнены!</div>';
+}
+$("taskFilter").onchange=renderTasks;
+function toggleTask(id){
+ const t=tasks.find(x=>x.id===id);if(t)t.done=!t.done;
+ save();renderTasks();toast("Статус задачи обновлён");
+}
+function deleteTask(id){
+ tasks=tasks.filter(t=>t.id!==id);save();renderTasks();toast("Задача удалена");
+}
+function renderGrades(){
+ $("gradeRows").innerHTML=grades.length?grades.map(g=>`<tr><td>${esc(g.student)}</td><td>${esc(g.subject)}</td>
+ <td><b class="${g.score>=4?"green":g.score===3?"yellow":"red"}">${g.score}</b></td><td>${esc(g.date)}</td>
+ <td><button class="btn danger" onclick="deleteGrade(${g.id})">Удалить</button></td></tr>`).join(""):'<tr><td colspan="5" class="empty-state">Оценок пока нет</td></tr>';
+ $("gradeAverage").textContent=average();
+}
+function deleteGrade(id){grades=grades.filter(g=>g.id!==id);save();renderGrades();toast("Оценка удалена")}
+function renderNotes(){
+ $("noteList").innerHTML=notes.length?notes.map(n=>`<div class="note-card"><h3>${esc(n.title)}</h3><p>${esc(n.text)}</p>
+ <button class="btn secondary" onclick="editNote(${n.id})">Изменить</button>
+ <button class="btn danger" onclick="deleteNote(${n.id})">Удалить</button></div>`).join(""):'<div class="empty-state">Заметок пока нет. Создай первую!</div>';
+}
+function deleteNote(id){notes=notes.filter(n=>n.id!==id);save();renderNotes();toast("Заметка удалена")}
+function editNote(id){
+ const n=notes.find(x=>x.id===id);if(!n)return;
+ openModal("note",n);
+}
+function renderSchedule(){
+ const days=["ПН","ВТ","СР","ЧТ","ПТ"];
+ const times=["09:00","11:00","13:00","15:00"];
+ const data=[
+  ["HTML и CSS","JavaScript","Базы данных","Практика","HTML и CSS"],
+  ["JavaScript","Дизайн","HTML и CSS","Кибербезопасность","Практика"],
+  ["Базы данных","HTML и CSS","JavaScript","Дизайн","Кибербезопасность"],
+  ["Практика","Базы данных","Дизайн","JavaScript","HTML и CSS"]
+ ];
+ let html='<div class="day">ВРЕМЯ</div>'+days.map(d=>`<div class="day">${d}</div>`).join("");
+ times.forEach((time,i)=>{
+  html+=`<div class="time">${time}</div>`;
+  data[i].forEach((lesson,j)=>html+=`<div class="lesson ${((i+j)%3===1)?"greenbg":((i+j)%3===2)?"goldbg":""}">${lesson}<br><small>Аудитория ${101+j}</small></div>`);
+ });
+ $("scheduleGrid").innerHTML=html;
+}
+function renderAll(){
+ renderStudents();renderTasks();renderGrades();renderNotes();renderSchedule();renderChart();updateStats();
+}
+function esc(s){
+ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+let modalType=null,editingNote=null;
+function openModal(type,data=null){
+ modalType=type;editingNote=data?.id||null;
+ const titles={student:"Добавить студента",task:"Создать задачу",grade:"Добавить оценку",note:data?"Изменить заметку":"Создать заметку"};
+ $("modalTitle").textContent=titles[type];
+ let html="";
+ if(type==="student")html=`<label>Имя и фамилия</label><input class="field" id="fName" placeholder="Например, Иван Петров">
+ <label>Направление</label><select class="field" id="fCourse"><option>Веб-разработка</option><option>Программирование</option><option>Кибербезопасность</option><option>Базы данных</option><option>Дизайн интерфейсов</option></select>
+ <label>Группа</label><input class="field" id="fGroup" placeholder="IT-101">`;
+ if(type==="task")html=`<label>Название задачи</label><input class="field" id="fTitle" placeholder="Введите задачу">
+ <label>Срок выполнения</label><input class="field" id="fDate" type="date">`;
+ if(type==="grade")html=`<label>Студент</label><select class="field" id="fStudent">${students.map(s=>`<option>${esc(s.name)}</option>`).join("")}</select>
+ <label>Предмет</label><input class="field" id="fSubject" placeholder="Например, JavaScript">
+ <label>Оценка</label><select class="field" id="fScore"><option value="5">5 — отлично</option><option value="4">4 — хорошо</option><option value="3">3 — удовлетворительно</option><option value="2">2 — неудовлетворительно</option></select>
+ <label>Дата</label><input class="field" id="fGradeDate" type="date" value="${new Date().toISOString().slice(0,10)}">`;
+ if(type==="note")html=`<label>Название</label><input class="field" id="fNoteTitle" value="${data?esc(data.title):""}" placeholder="Название заметки">
+ <label>Текст заметки</label><textarea class="field" id="fNoteText" rows="6" placeholder="Напишите что-нибудь...">${data?esc(data.text):""}</textarea>`;
+ $("modalContent").innerHTML=html;$("modalBg").classList.add("show");
+ $("saveModal").onclick=saveModal;
+}
+function closeModal(){$("modalBg").classList.remove("show")}
+function saveModal(){
+ const val=id=>$(id)?.value.trim()||"";
+ if(modalType==="student"){
+  if(!val("fName")||!val("fGroup"))return toast("Заполни обязательные поля");
+  students.push({id:Date.now(),name:val("fName"),course:val("fCourse"),group:val("fGroup"),status:"Активен"});
+ }
+ if(modalType==="task"){
+  if(!val("fTitle"))return toast("Введи название задачи");
+  tasks.unshift({id:Date.now(),title:val("fTitle"),date:val("fDate"),done:false});
+ }
+ if(modalType==="grade"){
+  if(!students.length)return toast("Сначала добавь студента");
+  if(!val("fSubject"))return toast("Введи название предмета");
+  grades.unshift({id:Date.now(),student:val("fStudent"),subject:val("fSubject"),score:Number(val("fScore")),date:val("fGradeDate")});
+ }
+ if(modalType==="note"){
+  if(!val("fNoteTitle"))return toast("Введи название заметки");
+  if(editingNote){
+   const n=notes.find(x=>x.id===editingNote);if(n){n.title=val("fNoteTitle");n.text=val("fNoteText")}
+  }else notes.unshift({id:Date.now(),title:val("fNoteTitle"),text:val("fNoteText")});
+ }
+ save();closeModal();renderAll();toast("Изменения сохранены!");
+}
+function calcInput(v){
+ const d=$("calcDisplay");if(d.value==="0"||d.value==="Ошибка")d.value=v;else d.value+=v;
+}
+function calcClear(){$("calcDisplay").value="0"}
+function calcBack(){const d=$("calcDisplay");d.value=d.value.slice(0,-1)||"0"}
+function calcEqual(){
+ const d=$("calcDisplay");
+ try{
+  if(!/^[0-9+\-*/(). ]+$/.test(d.value))throw Error();
+  const result=Function('"use strict";return ('+d.value+')')();
+  if(!Number.isFinite(result))throw Error();
+  d.value=String(Math.round(result*100000000)/100000000);
+ }catch(e){d.value="Ошибка"}
+}
+$("modalBg").addEventListener("click",e=>{if(e.target===$("modalBg"))closeModal()});
+renderAll();
+</script>
+</body>
+</html>
